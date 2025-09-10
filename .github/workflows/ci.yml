@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+
+jobs:
+  test:
+    name: php ${{ matrix.php }} / laravel ${{ matrix.laravel.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.1', '8.2', '8.3' ]
+        laravel:
+          - { version: '9',  illuminate: '^9.0',  allow_failure: false }
+          - { version: '10', illuminate: '^10.0', allow_failure: false }
+          - { version: '11', illuminate: '^11.0', allow_failure: false }
+          - { version: '12', illuminate: '^12.0', allow_failure: true }
+    continue-on-error: ${{ matrix.laravel.allow_failure }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies (Laravel ${{ matrix.laravel.version }})
+        run: |
+          composer update --no-interaction --prefer-dist --no-progress \
+            --with=illuminate/support:${{ matrix.laravel.illuminate }}
+
+      - name: Lint PHP files
+        run: |
+          find src -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Smoke autoload
+        run: |
+          php -r "require 'vendor/autoload.php'; new \Pulse\LaravelLog\PulseClient('https://example.com','key','proj'); echo 'OK';"
+
