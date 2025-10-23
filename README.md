@@ -19,10 +19,15 @@ php artisan vendor:publish --tag=pulse-config
 Add to your `.env`:
 
 ```
-PULSE_API_KEY=your_api_key
-PULSE_PROJECT=your_project
-PULSE_ENDPOINT=https://api.200pulse.com
+PULSE_API_KEY=your_tracking_code
+PULSE_PROJECT=your_domain_name
+PULSE_ENDPOINT=https://your-200pulse-instance.com
 ```
+
+**Where to find these values:**
+- **`PULSE_API_KEY`**: This is your domain's **tracking code** from your 200Pulse domain settings
+- **`PULSE_PROJECT`**: Your domain name (e.g., "example.com") for identification in logs
+- **`PULSE_ENDPOINT`**: The URL of your 200Pulse installation (e.g., "https://pulse.yourcompany.com")
 
 `config/pulse.php` is auto-merged and can be published for customization.
 
